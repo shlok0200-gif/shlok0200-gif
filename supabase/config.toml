@@ -1,0 +1,4 @@
+project_id = "surprise-studio"
+
+[functions.upload-media]
+verify_jwt = false
