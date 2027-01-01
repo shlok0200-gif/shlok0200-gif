@@ -8,9 +8,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.error('Supabase configuration is missing.');
 }
 
-export const supabase = createClient(supabaseUrl ?? '', supabaseAnonKey ?? '', {
-  auth: { persistSession: false },
-});
+// Use placeholder credentials when config is absent so the app still renders
+// (data calls will fail with a visible error instead of crashing on load).
+export const supabase = createClient(
+  supabaseUrl || 'https://placeholder.supabase.co',
+  supabaseAnonKey || 'placeholder-anon-key',
+  {
+    auth: { persistSession: false },
+  }
+);
 
 const DEVICE_KEY = 'surprise_studio_device_id';
 
