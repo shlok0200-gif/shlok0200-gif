@@ -12,11 +12,15 @@ const STAGES: StageDef[] = [
   { key: 'cake', label: 'Make a wish' },
   { key: 'stars', label: 'A sky of wishes' },
   { key: 'hearts', label: 'With all our heart' },
+  { key: 'memories', label: 'Sweet memories' },
+  { key: 'message', label: 'A special message' },
+  { key: 'cuddle', label: 'Pick a cuddle buddy' },
+  { key: 'last-gift', label: 'One last thing' },
   { key: 'fireworks', label: 'The grand finale' },
   { key: 'song', label: 'A song for you' },
 ];
 
-/** Multi-page birthday experience: opening, balloons, cake, stars, hearts, fireworks, spoken song. */
+/** Multi-page birthday experience with a cat-and-dog surprise story. */
 export function BirthdayJourney({
   recipientName,
   senderName,
@@ -65,9 +69,15 @@ export function BirthdayJourney({
           )}
           {stage === 4 && <HeartStage recipientName={recipientName} accent={accent} onNext={next} />}
           {stage === 5 && (
+            <MemoryStage recipientName={recipientName} message={message} photos={photos} onNext={next} />
+          )}
+          {stage === 6 && <MessageStage recipientName={recipientName} message={message} onNext={next} />}
+          {stage === 7 && <CuddleStage recipientName={recipientName} accent={accent} onNext={next} />}
+          {stage === 8 && <LastGiftStage recipientName={recipientName} accent={accent} onNext={next} />}
+          {stage === 9 && (
             <FireworksStage recipientName={recipientName} accent={accent} onNext={next} />
           )}
-          {stage === 6 && (
+          {stage === 10 && (
             <SongStage
               recipientName={recipientName}
               senderName={senderName}
@@ -128,9 +138,27 @@ function StageShell({
   hint?: string;
 }) {
   return (
-    <div className="flex min-h-[420px] w-full max-w-xl flex-col items-center justify-center gap-6 text-center">
-      {children}
-      {hint && <p className="animate-pulse-soft text-sm text-white/50">{hint}</p>}
+    <div className="relative flex min-h-[420px] w-full max-w-xl flex-col items-center justify-center gap-6 overflow-hidden px-3 text-center">
+      <CartoonPets />
+      <div className="relative z-10 flex w-full flex-col items-center gap-6">{children}</div>
+      {hint && <p className="relative z-10 animate-pulse-soft text-sm text-white/50">{hint}</p>}
+    </div>
+  );
+}
+
+function CartoonPets() {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-2 z-0 flex items-end justify-between px-5 opacity-80 sm:px-12" aria-hidden="true">
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-[45%] border border-white/20 bg-[#f7b6cf]/30 text-5xl shadow-lg shadow-[#f472b6]/10">
+        <span className="absolute -top-4 left-1 h-7 w-7 rotate-[-18deg] rounded-tl-[70%] rounded-tr-[20%] rounded-br-[20%] rounded-bl-[20%] border border-white/20 bg-[#f7b6cf]/70" />
+        <span className="absolute -top-4 right-1 h-7 w-7 rotate-[18deg] rounded-tl-[20%] rounded-tr-[70%] rounded-br-[20%] rounded-bl-[20%] border border-white/20 bg-[#f7b6cf]/70" />
+        <span className="relative">🐱</span>
+      </div>
+      <div className="relative flex h-20 w-20 items-center justify-center rounded-[45%] border border-white/20 bg-[#c9b8f5]/30 text-5xl shadow-lg shadow-[#a78bfa]/10">
+        <span className="absolute -top-2 left-0 h-9 w-5 -rotate-12 rounded-full border border-white/20 bg-[#c9b8f5]/70" />
+        <span className="absolute -top-2 right-0 h-9 w-5 rotate-12 rounded-full border border-white/20 bg-[#c9b8f5]/70" />
+        <span className="relative">🐶</span>
+      </div>
     </div>
   );
 }
@@ -527,7 +555,207 @@ function HeartStage({
   );
 }
 
-/* ---------- Stage 6: Fireworks ---------- */
+/* ---------- Stage 6: Sweet memories ---------- */
+
+function MemoryStage({
+  recipientName,
+  message,
+  photos,
+  onNext,
+}: {
+  recipientName: string;
+  message: string;
+  photos: string[];
+  onNext: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const memoryText = message.split(/[.!?]/)[0].trim() || `Every moment with you is a favourite memory, ${recipientName}`;
+
+  return (
+    <StageShell hint={open ? undefined : 'Tap the memory card to turn it over'}>
+      <h2 className="font-display text-3xl font-semibold sm:text-4xl">Some sweet moments</h2>
+      <motion.button
+        onClick={() => setOpen((value) => !value)}
+        className="group relative h-64 w-52 cursor-pointer [perspective:1000px]"
+        whileHover={{ y: -6 }}
+        aria-label={open ? 'Close memory card' : 'Open memory card'}
+      >
+        <motion.span
+          className="absolute inset-0 block [transform-style:preserve-3d]"
+          animate={{ rotateY: open ? 180 : 0 }}
+          transition={{ duration: 0.7, ease: 'easeInOut' }}
+        >
+          <span className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-white/25 bg-gradient-to-br from-[#f7b6cf] to-[#c9b8f5] p-5 text-[#3a2438] shadow-2xl [backface-visibility:hidden]">
+            {photos[0] ? (
+              <img src={photos[0]} alt="A special memory" className="h-36 w-full rounded-2xl object-cover" />
+            ) : (
+              <span className="text-6xl">🐱</span>
+            )}
+            <span className="mt-4 text-sm font-semibold">For {recipientName}</span>
+            <span className="mt-1 text-xs opacity-70">tap to open</span>
+          </span>
+          <span className="absolute inset-0 flex [transform:rotateY(180deg)] flex-col items-center justify-center rounded-3xl border border-white/25 bg-[#fff4f8] p-6 text-[#3a2438] shadow-2xl [backface-visibility:hidden]">
+            <span className="text-4xl">🐶</span>
+            <span className="mt-4 font-script text-2xl">Our little moment</span>
+            <span className="mt-3 text-sm leading-relaxed">{memoryText}</span>
+          </span>
+        </motion.span>
+      </motion.button>
+      {open && <NextButton onClick={onNext} label="Open the special message" />}
+    </StageShell>
+  );
+}
+
+/* ---------- Stage 7: Special message ---------- */
+
+function MessageStage({
+  recipientName,
+  message,
+  onNext,
+}: {
+  recipientName: string;
+  message: string;
+  onNext: () => void;
+}) {
+  const [revealed, setRevealed] = useState(false);
+
+  return (
+    <StageShell hint={revealed ? undefined : 'Tap the cat to reveal the message'}>
+      <h2 className="font-display text-3xl font-semibold sm:text-4xl">A special message</h2>
+      <motion.button
+        onClick={() => setRevealed(true)}
+        className="relative cursor-pointer rounded-full outline-none"
+        animate={revealed ? { scale: [1, 1.15, 1] } : { y: [0, -8, 0] }}
+        transition={revealed ? { duration: 0.5 } : { duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        aria-label="Reveal the special message"
+      >
+        <span className="absolute inset-0 rounded-full bg-[#f472b6]/30 blur-2xl" />
+        <span className="relative grid h-28 w-28 place-items-center rounded-full border-4 border-white/25 bg-[#f7b6cf]/80 text-7xl shadow-xl">
+          🐱
+        </span>
+      </motion.button>
+      <AnimatePresence mode="wait">
+        {revealed ? (
+          <motion.div
+            initial={{ opacity: 0, y: 16, rotate: -2 }}
+            animate={{ opacity: 1, y: 0, rotate: 0 }}
+            className="w-full max-w-md rounded-3xl border border-white/20 bg-[#fff4f8] p-6 text-left text-[#3a2438] shadow-2xl"
+          >
+            <div className="flex items-center gap-2 font-semibold">
+              <Heart className="h-4 w-4 text-[#e85d93]" fill="currentColor" />
+              For {recipientName}
+            </div>
+            <p className="mt-4 whitespace-pre-line text-sm leading-7">{message}</p>
+            <div className="mt-5 text-right text-2xl">🐶</div>
+          </motion.div>
+        ) : (
+          <p className="max-w-sm text-white/60">A tiny cat is guarding words made especially for you.</p>
+        )}
+      </AnimatePresence>
+      {revealed && <NextButton onClick={onNext} label="Choose your cuddle buddy" />}
+    </StageShell>
+  );
+}
+
+/* ---------- Stage 8: Cuddle choice ---------- */
+
+function CuddleStage({
+  recipientName,
+  accent,
+  onNext,
+}: {
+  recipientName: string;
+  accent: string;
+  onNext: () => void;
+}) {
+  const [choice, setChoice] = useState<'cat' | 'dog' | null>(null);
+
+  const choose = (pet: 'cat' | 'dog') => {
+    setChoice(pet);
+    burstConfetti(accent);
+  };
+
+  return (
+    <StageShell hint={choice ? undefined : 'Choose a cuddle buddy for your birthday'}>
+      <h2 className="font-display text-3xl font-semibold sm:text-4xl">Who is giving you a birthday hug?</h2>
+      <div className="grid w-full max-w-md grid-cols-2 gap-4">
+        {(['cat', 'dog'] as const).map((pet) => {
+          const isCat = pet === 'cat';
+          const selected = choice === pet;
+          return (
+            <motion.button
+              key={pet}
+              onClick={() => choose(pet)}
+              whileHover={{ y: -6, scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              className={`rounded-3xl border p-5 transition ${selected ? 'border-white/70 bg-white/20' : 'border-white/15 bg-white/8 hover:border-white/40'}`}
+              aria-pressed={selected}
+            >
+              <span className="block text-7xl">{isCat ? '🐱' : '🐶'}</span>
+              <span className="mt-3 block font-semibold">{isCat ? 'Clever cat' : 'Cuddly dog'}</span>
+              <span className="mt-1 block text-xs text-white/55">{isCat ? 'Soft purrs and sparkles' : 'Big hugs and happy tails'}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+      {choice && (
+        <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center gap-5">
+          <p className="font-display text-2xl">{choice === 'cat' ? 'The cat sends you the softest purrs' : 'The dog sends you the biggest birthday hug'}, {recipientName}.</p>
+          <NextButton onClick={onNext} label="There is one last thing" />
+        </motion.div>
+      )}
+    </StageShell>
+  );
+}
+
+/* ---------- Stage 9: One last gift ---------- */
+
+function LastGiftStage({
+  recipientName,
+  accent,
+  onNext,
+}: {
+  recipientName: string;
+  accent: string;
+  onNext: () => void;
+}) {
+  const [opened, setOpened] = useState(false);
+
+  const openGift = () => {
+    setOpened(true);
+    burstConfetti(accent);
+  };
+
+  return (
+    <StageShell hint={opened ? undefined : 'Tap the tiny gift to open it'}>
+      {!opened ? (
+        <>
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">One last thing...</h2>
+          <motion.button
+            onClick={openGift}
+            className="relative grid h-36 w-36 cursor-pointer place-items-center rounded-3xl border border-white/20 bg-[#f7b6cf]/30 text-7xl shadow-xl outline-none"
+            animate={{ rotate: [-2, 2, -2], y: [0, -5, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            aria-label="Open the last gift"
+          >
+            🎁
+          </motion.button>
+        </>
+      ) : (
+        <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center gap-6">
+          <div className="rounded-3xl border border-white/20 bg-[#fff4f8] p-7 text-[#3a2438] shadow-2xl">
+            <div className="text-6xl">🐱 🐶</div>
+            <p className="mt-4 font-display text-2xl font-semibold">Lots of love for you</p>
+            <p className="mt-2 text-sm">Keep being wonderfully, completely you, {recipientName}.</p>
+          </div>
+          <NextButton onClick={onNext} label="Take me to the finale" />
+        </motion.div>
+      )}
+    </StageShell>
+  );
+}
+
+/* ---------- Stage 10: Fireworks ---------- */
 
 function FireworksStage({
   recipientName,
