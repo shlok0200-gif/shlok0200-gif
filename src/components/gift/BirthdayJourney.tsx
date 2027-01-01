@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight, Gift, Heart, PartyPopper, Sparkles, Star, Volume2 } from 'lucide-react';
 import { burstConfetti, fireworksShow } from '@/lib/effects';
+import { playBark, playMeow, playPop } from '@/lib/sounds';
 import { BirthdayCake } from './BirthdayCake';
 
 type StageDef = { key: string; label: string };
@@ -191,6 +192,7 @@ function OpeningStage({
 
   const open = () => {
     setOpened(true);
+    playPop();
     burstConfetti(accent);
     setTimeout(onNext, 1400);
   };
@@ -282,6 +284,7 @@ function BalloonStage({
   const remaining = balloons.filter((b) => !b.popped).length;
 
   const pop = (id: number) => {
+    playPop();
     setBalloons((prev) => {
       const nextBalloons = prev.map((b) => (b.id === id ? { ...b, popped: true } : b));
       if (nextBalloons.every((b) => b.popped)) {
@@ -575,7 +578,13 @@ function MemoryStage({
     <StageShell hint={open ? undefined : 'Tap the memory card to turn it over'}>
       <h2 className="font-display text-3xl font-semibold sm:text-4xl">Some sweet moments</h2>
       <motion.button
-        onClick={() => setOpen((value) => !value)}
+        onClick={() =>
+          setOpen((value) => {
+            if (value) playBark();
+            else playMeow();
+            return !value;
+          })
+        }
         className="group relative h-64 w-52 cursor-pointer [perspective:1000px]"
         whileHover={{ y: -6 }}
         aria-label={open ? 'Close memory card' : 'Open memory card'}
@@ -623,7 +632,10 @@ function MessageStage({
     <StageShell hint={revealed ? undefined : 'Tap the cat to reveal the message'}>
       <h2 className="font-display text-3xl font-semibold sm:text-4xl">A special message</h2>
       <motion.button
-        onClick={() => setRevealed(true)}
+        onClick={() => {
+          playMeow();
+          setRevealed(true);
+        }}
         className="relative cursor-pointer rounded-full outline-none"
         animate={revealed ? { scale: [1, 1.15, 1] } : { y: [0, -8, 0] }}
         transition={revealed ? { duration: 0.5 } : { duration: 2, repeat: Infinity, ease: 'easeInOut' }}
@@ -672,6 +684,8 @@ function CuddleStage({
 
   const choose = (pet: 'cat' | 'dog') => {
     setChoice(pet);
+    if (pet === 'cat') playMeow();
+    else playBark();
     burstConfetti(accent);
   };
 
@@ -723,6 +737,8 @@ function LastGiftStage({
 
   const openGift = () => {
     setOpened(true);
+    playPop();
+    window.setTimeout(playBark, 140);
     burstConfetti(accent);
   };
 
