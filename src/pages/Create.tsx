@@ -4,30 +4,29 @@ import {
   ArrowLeft, ArrowRight, Check, Eye, Globe, Lock, Loader2, PartyPopper, Send, Sparkles, Wand2,
 } from 'lucide-react';
 import {
-  CATEGORIES, TEMPLATES, THEMES, PLAN_ORDER, planAtLeast, categoryByKey,
+  CATEGORIES, TEMPLATES, THEMES, categoryByKey,
 } from '@/lib/catalog';
 import {
   getDeviceId, createGift, updateGift, fetchGiftBySlug, setGiftPublished, supabase,
-  type Gift, type GiftDraft, type GiftTemplateKey, type Plan,
+  type Gift, type GiftDraft, type GiftTemplateKey,
 } from '@/lib/supabase';
 import { usePageTitle } from '@/lib/seo';
 import { PhotosStep } from './create/PhotosStep';
 import { MusicStep, type MusicChoice } from './create/MusicStep';
 import { GiftExperience } from '@/components/gift/GiftExperience';
 import { CopyField } from '@/components/CopyField';
-import { PlanPicker } from './create/PlanPicker';
 
 const STEPS = ['Type', 'Message', 'Look', 'Finish'] as const;
 
-const TEMPLATE_OPTIONS: { key: GiftTemplateKey; name: string; emoji: string; minPlan: Plan; hint: string }[] = [
-  { key: 'cake', name: 'Birthday Cake', emoji: '🎂', minPlan: 'free', hint: 'Blow out the candles' },
-  { key: 'envelope', name: 'Love Envelope', emoji: '💌', minPlan: 'free', hint: 'A sealed letter' },
-  { key: 'giftbox', name: 'Mystery Gift Box', emoji: '🎁', minPlan: 'free', hint: 'Shake to unwrap' },
-  { key: 'hearts', name: 'Floating Hearts', emoji: '❤️', minPlan: 'free', hint: 'Hearts & flowers' },
-  { key: 'fireworks', name: 'Fireworks Night', emoji: '🎆', minPlan: 'free', hint: 'Light up the sky' },
-  { key: 'letter', name: 'Handwritten Letter', emoji: '✍️', minPlan: 'free', hint: 'Writes itself' },
-  { key: 'slideshow', name: 'Photo Story', emoji: '📸', minPlan: 'plus', hint: 'Photo slideshow' },
-  { key: 'proposal', name: 'The Big Question', emoji: '💍', minPlan: 'plus', hint: 'Pop the question' },
+const TEMPLATE_OPTIONS: { key: GiftTemplateKey; name: string; emoji: string; hint: string }[] = [
+  { key: 'cake', name: 'Birthday Cake', emoji: '🎂', hint: 'A full birthday journey' },
+  { key: 'envelope', name: 'Love Envelope', emoji: '💌', hint: 'A sealed letter' },
+  { key: 'giftbox', name: 'Mystery Gift Box', emoji: '🎁', hint: 'Shake to unwrap' },
+  { key: 'hearts', name: 'Floating Hearts', emoji: '❤️', hint: 'Hearts & flowers' },
+  { key: 'fireworks', name: 'Fireworks Night', emoji: '🎆', hint: 'Light up the sky' },
+  { key: 'letter', name: 'Handwritten Letter', emoji: '✍️', hint: 'Writes itself' },
+  { key: 'slideshow', name: 'Photo Story', emoji: '📸', hint: 'Photo slideshow' },
+  { key: 'proposal', name: 'The Big Question', emoji: '💍', hint: 'Pop the question' },
 ];
 
 type Errors = Partial<Record<'recipient_name' | 'sender_name' | 'message', string>>;
@@ -39,7 +38,6 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
   const [params] = useSearchParams();
 
   const [step, setStep] = useState(0);
-  const [plan, setPlan] = useState<Plan>('free');
   const [draft, setDraft] = useState<GiftDraft>({
     recipient_name: '',
     sender_name: '',
@@ -74,7 +72,6 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
           setLoadError('Gift not found.');
           return;
         }
-        setPlan(gift.plan);
         setDraft({
           recipient_name: gift.recipient_name,
           sender_name: gift.sender_name,
@@ -82,7 +79,7 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
           category: gift.category,
           template: gift.template,
           theme: gift.theme,
-          plan: gift.plan,
+          plan: 'free',
           photos: gift.photos,
           music_url: gift.music_url,
           music_title: gift.music_title,
@@ -101,24 +98,12 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
   // When the category changes, suggest its natural template (once, from the category default).
   const pickCategory = (key: string) => {
     const c = categoryByKey(key);
-    setDraft((d) => ({
-      ...d,
-      category: key,
-      template: c.template,
-      plan: planAtLeast(d.plan, c.minPlan) ? d.plan : c.minPlan === 'plus' ? 'plus' : d.plan,
-    }));
+    setDraft((d) => ({ ...d, category: key, template: c.template }));
     setStepError(null);
   };
 
   const pickTemplate = (key: GiftTemplateKey) => {
-    const t = TEMPLATE_OPTIONS.find((o) => o.key === key);
-    if (!t) return;
     setDraft((d) => ({ ...d, template: key }));
-    if (PLAN_ORDER[plan] < PLAN_ORDER[t.minPlan]) {
-      // selecting a premium-looking template suggests upgrading the in-app plan
-      setPlan(t.minPlan);
-      setDraft((d) => ({ ...d, plan: t.minPlan }));
-    }
     setStepError(null);
   };
 
@@ -127,8 +112,8 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
   };
 
   const gate = {
-    maxPhotos: plan === 'premium' ? 8 : plan === 'plus' ? 6 : 0,
-    customMusic: plan === 'premium',
+    maxPhotos: 8,
+    customMusic: true,
   };
 
   const validateStep = (s: number): boolean => {
@@ -145,21 +130,6 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
   const next = () => {
     setStepError(null);
     if (!validateStep(step)) return;
-    if (step === 2) {
-      // plan-dependent validation
-      if (plan === 'free' && draft.photos.length > 0) {
-        setStepError('Photos are a Plus feature — remove them or switch your plan.');
-        return;
-      }
-      if (plan === 'free' && draft.music_url) {
-        setStepError('Music is a Premium feature — remove it or switch your plan.');
-        return;
-      }
-      if (plan === 'plus' && draft.music_url) {
-        setStepError('Custom music is a Premium feature — remove it or switch your plan.');
-        return;
-      }
-    }
     setStep((s) => Math.min(s + 1, STEPS.length - 1));
     topRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -169,7 +139,7 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
     setStep((s) => Math.max(s - 1, 0));
   };
 
-  const buildDraft = (): GiftDraft => ({ ...draft, plan });
+  const buildDraft = (): GiftDraft => ({ ...draft, plan: 'free' });
 
   const handleSave = async (publishNow: boolean) => {
     setStepError(null);
@@ -235,7 +205,7 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
     category: draft.category,
     template: draft.template,
     theme: draft.theme,
-    plan,
+    plan: 'free',
     photos: draft.photos,
     music_url: draft.music_url,
     music_title: draft.music_title,
@@ -373,7 +343,6 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
               <h2 className="font-display text-xl font-semibold">Choose the experience</h2>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {TEMPLATE_OPTIONS.map((t) => {
-                  const locked = PLAN_ORDER[plan] < PLAN_ORDER[t.minPlan];
                   return (
                     <button
                       key={t.key}
@@ -388,20 +357,10 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
                       <span className="block text-2xl">{t.emoji}</span>
                       <span className="mt-1.5 block text-xs font-semibold">{t.name}</span>
                       <span className="mt-0.5 block text-[11px] text-white/45">{t.hint}</span>
-                      {locked && (
-                        <span className="absolute right-2 top-2 rounded-full bg-gold-400/90 px-1.5 py-0.5 text-[10px] font-bold text-deep">
-                          {t.minPlan === 'plus' ? 'PLUS' : 'PRO'}
-                        </span>
-                      )}
                     </button>
                   );
                 })}
               </div>
-              {PLAN_ORDER[plan] < PLAN_ORDER[draft.template === 'slideshow' || draft.template === 'proposal' ? 'plus' : 'free'] && (
-                <p className="mt-3 text-sm text-gold-300">
-                  This experience needs the {planAtLeast(plan, 'plus') ? 'Premium' : 'Plus'} plan — pick it in the plan selector below.
-                </p>
-              )}
             </div>
 
             <div>
@@ -431,7 +390,7 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
             <div>
               <h2 className="font-display text-xl font-semibold">Photos & music</h2>
               <p className="mt-1 text-sm text-white/50">
-                Optional — available on the Plus and Premium plans.
+                Optional — free for every gift.
               </p>
               <div className="mt-4">
                 <PhotosStep
@@ -445,13 +404,10 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
                 <MusicStep
                   choice={draft.music_url ? { url: draft.music_url, title: draft.music_title ?? 'Track' } : null}
                   onChange={(c) => setDraft((d) => ({ ...d, music_url: c?.url ?? null, music_title: c?.title ?? null }))}
-                  plan={plan}
                   onError={setStepError}
                 />
               </div>
             </div>
-
-            <PlanPicker plan={plan} onChange={(p) => { setPlan(p); setDraft((d) => ({ ...d, plan: p })); }} />
           </div>
         )}
 
@@ -465,7 +421,6 @@ export default function CreatePage({ editMode = false }: { editMode?: boolean })
                 <p><span className="text-white/50">Occasion:</span> {category.emoji} {category.name}</p>
                 <p><span className="text-white/50">Experience:</span> {TEMPLATE_OPTIONS.find((t) => t.key === draft.template)?.name}</p>
                 <p><span className="text-white/50">Theme:</span> {THEMES.find((t) => t.key === draft.theme)?.name}</p>
-                <p><span className="text-white/50">Plan:</span> <span className="capitalize">{plan}</span></p>
                 <p><span className="text-white/50">Photos:</span> {draft.photos.length}</p>
                 <p><span className="text-white/50">Music:</span> {draft.music_title ?? 'None'}</p>
               </div>

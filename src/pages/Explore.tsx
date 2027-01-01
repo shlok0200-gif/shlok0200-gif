@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Crown, Sparkles } from 'lucide-react';
-import { CATEGORIES, TEMPLATES, THEMES, PLAN_ORDER } from '@/lib/catalog';
+import { ArrowRight } from 'lucide-react';
+import { CATEGORIES, TEMPLATES, THEMES } from '@/lib/catalog';
 import { Reveal } from '@/components/Atmosphere';
 import { usePageTitle } from '@/lib/seo';
-import type { Plan } from '@/lib/supabase';
 
 const TEMPLATE_EMOJI: Record<string, string> = {
   cake: '🎂', envelope: '💌', giftbox: '🎁', hearts: '❤️',
@@ -58,11 +57,6 @@ export default function Explore() {
                 <span className="text-3xl">{TEMPLATE_EMOJI[t.key]}</span>
                 <h3 className="mt-3 flex items-center gap-2 font-semibold">
                   {t.name}
-                  {PLAN_ORDER[t.minPlan] > 0 && (
-                    <span className="rounded-full bg-gold-400/20 px-2 py-0.5 text-[10px] font-bold text-gold-300">
-                      {t.minPlan.toUpperCase()}
-                    </span>
-                  )}
                 </h3>
                 <p className="mt-1 text-sm text-white/50">{t.description}</p>
               </div>
@@ -102,15 +96,5 @@ export default function Explore() {
         </div>
       </Reveal>
     </div>
-  );
-}
-
-export function PlanBadge({ plan }: { plan: Plan }) {
-  if (plan === 'free') return <span className="rounded-full bg-mint/15 px-2 py-0.5 text-[10px] font-bold text-mint">FREE</span>;
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-gold-400/20 px-2 py-0.5 text-[10px] font-bold text-gold-300">
-      {plan === 'premium' ? <Crown className="h-3 w-3" /> : <Sparkles className="h-3 w-3" />}
-      {plan.toUpperCase()}
-    </span>
   );
 }

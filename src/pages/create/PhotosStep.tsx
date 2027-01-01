@@ -7,7 +7,7 @@ export type PlanGate = {
   customMusic: boolean;
 };
 
-/** Step — photo uploads (validated client-side; the server enforces plan limits too). */
+/** Step — photo uploads (free for everyone; the server still enforces the 8-photo limit). */
 export function PhotosStep({
   photos,
   onChange,
@@ -28,7 +28,7 @@ export function PhotosStep({
     onError(null);
     const room = gate.maxPhotos - photos.length;
     if (room <= 0) {
-      onError(`Your plan allows up to ${gate.maxPhotos} photos. Upgrade to add more.`);
+      onError(`You can add up to ${gate.maxPhotos} photos per gift.`);
       return;
     }
     const list = Array.from(files).slice(0, room);

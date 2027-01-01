@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, Wand2, Share2, ShieldCheck, PlayCircle, Gift as GiftIcon } from 'lucide-react';
-import { CATEGORIES, PLANS } from '@/lib/catalog';
+import { CATEGORIES } from '@/lib/catalog';
 import { FloatingHearts, Reveal } from '@/components/Atmosphere';
 import { usePageTitle } from '@/lib/seo';
 
@@ -159,49 +159,23 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------------- Pricing preview ---------------- */}
+      {/* ---------------- Everything free ---------------- */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <Reveal className="text-center">
-          <h2 className="font-display text-3xl font-semibold sm:text-4xl">Simple, honest pricing</h2>
-          <p className="mt-3 text-white/55">Start free. Upgrade when the moment calls for more magic.</p>
+          <h2 className="font-display text-3xl font-semibold sm:text-4xl">Everything is free</h2>
+          <p className="mt-3 text-white/55">Every experience, every feature — no plans, no paywalls, ever.</p>
         </Reveal>
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {PLANS.map((p, i) => (
-            <Reveal key={p.key} delay={i * 100}>
-              <div
-                className={`relative h-full rounded-3xl p-8 ${
-                  p.highlight
-                    ? 'border border-blush-400/50 bg-gradient-to-b from-blush-500/15 to-lav-500/10 shadow-xl shadow-blush-500/15'
-                    : 'glass'
-                }`}
-              >
-                {p.highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-blush-500 to-lav-400 px-4 py-1 text-xs font-bold">
-                    MOST POPULAR
-                  </span>
-                )}
-                <h3 className="font-display text-xl font-semibold">{p.name}</h3>
-                <div className="mt-3 flex items-baseline gap-2">
-                  <span className="font-display text-4xl font-bold">{p.price}</span>
-                  <span className="text-sm text-white/45">{p.period}</span>
-                </div>
-                <p className="mt-2 text-sm text-white/55">{p.blurb}</p>
-                <ul className="mt-5 space-y-2.5 text-sm">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-white/70">
-                      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-blush-300" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <Reveal className="mt-10 text-center">
-          <Link to="/pricing" className="btn btn-ghost">
-            See full pricing <ArrowRight className="h-4 w-4" />
-          </Link>
+        <Reveal className="mt-12">
+          <div className="glass mx-auto flex max-w-2xl flex-col items-center gap-6 rounded-3xl p-10 text-center">
+            <Sparkles className="h-10 w-10 text-gold-300" />
+            <p className="text-lg text-white/75">
+              Birthday journeys, love letters, photo stories, custom music — all of it, completely
+              free, for everyone, forever.
+            </p>
+            <Link to="/pricing" className="btn btn-ghost">
+              See what is included <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </Reveal>
       </section>
 

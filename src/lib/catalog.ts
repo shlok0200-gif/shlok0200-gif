@@ -1,4 +1,4 @@
-import type { GiftTemplateKey, Plan } from './supabase';
+import type { GiftTemplateKey } from './supabase';
 
 export type Category = {
   key: string;
@@ -6,48 +6,40 @@ export type Category = {
   emoji: string;
   tagline: string;
   template: GiftTemplateKey;
-  minPlan: Plan;
 };
 
 export const CATEGORIES: Category[] = [
-  { key: 'birthday', name: 'Birthday', emoji: '🎂', tagline: 'Candles, cake & confetti', template: 'cake', minPlan: 'free' },
-  { key: 'anniversary', name: 'Anniversary', emoji: '❤️', tagline: 'Celebrate every year together', template: 'hearts', minPlan: 'free' },
-  { key: 'love', name: 'Love & Proposal', emoji: '💍', tagline: 'Ask the biggest question', template: 'proposal', minPlan: 'plus' },
-  { key: 'friendship', name: 'Friendship', emoji: '🫂', tagline: 'For the ones who get you', template: 'giftbox', minPlan: 'free' },
-  { key: 'valentine', name: "Valentine's Day", emoji: '💌', tagline: 'A love letter, delivered', template: 'envelope', minPlan: 'free' },
-  { key: 'apology', name: 'Apology', emoji: '🥺', tagline: 'Say sorry, beautifully', template: 'letter', minPlan: 'free' },
-  { key: 'thanks', name: 'Thank You', emoji: '🌸', tagline: 'Gratitude in full bloom', template: 'hearts', minPlan: 'free' },
-  { key: 'festival', name: 'Festival', emoji: '🎉', tagline: 'Lights, colour & joy', template: 'fireworks', minPlan: 'free' },
-  { key: 'newyear', name: 'New Year', emoji: '✨', tagline: 'Ring in fresh beginnings', template: 'fireworks', minPlan: 'free' },
-  { key: 'custom', name: 'Custom', emoji: '🎁', tagline: 'Your way, entirely', template: 'slideshow', minPlan: 'plus' },
+  { key: 'birthday', name: 'Birthday', emoji: '🎂', tagline: 'A full journey of surprises', template: 'cake' },
+  { key: 'anniversary', name: 'Anniversary', emoji: '❤️', tagline: 'Celebrate every year together', template: 'hearts' },
+  { key: 'love', name: 'Love & Proposal', emoji: '💍', tagline: 'Ask the biggest question', template: 'proposal' },
+  { key: 'friendship', name: 'Friendship', emoji: '🫂', tagline: 'For the ones who get you', template: 'giftbox' },
+  { key: 'valentine', name: "Valentine's Day", emoji: '💌', tagline: 'A love letter, delivered', template: 'envelope' },
+  { key: 'apology', name: 'Apology', emoji: '🥺', tagline: 'Say sorry, beautifully', template: 'letter' },
+  { key: 'thanks', name: 'Thank You', emoji: '🌸', tagline: 'Gratitude in full bloom', template: 'hearts' },
+  { key: 'festival', name: 'Festival', emoji: '🎉', tagline: 'Lights, colour & joy', template: 'fireworks' },
+  { key: 'newyear', name: 'New Year', emoji: '✨', tagline: 'Ring in fresh beginnings', template: 'fireworks' },
+  { key: 'custom', name: 'Custom', emoji: '🎁', tagline: 'Your way, entirely', template: 'slideshow' },
 ];
 
 export function categoryByKey(key: string): Category {
   return CATEGORIES.find((c) => c.key === key) ?? CATEGORIES[0];
 }
 
-export const PLAN_ORDER: Record<Plan, number> = { free: 0, plus: 1, premium: 2 };
-
-export function planAtLeast(plan: Plan, min: Plan): boolean {
-  return PLAN_ORDER[plan] >= PLAN_ORDER[min];
-}
-
 export type TemplateDef = {
   key: GiftTemplateKey;
   name: string;
   description: string;
-  minPlan: Plan;
 };
 
 export const TEMPLATES: TemplateDef[] = [
-  { key: 'cake', name: 'Birthday Cake', description: 'Blow out the candles to reveal your wish', minPlan: 'free' },
-  { key: 'envelope', name: 'Love Envelope', description: 'A sealed envelope that opens with a handwritten letter', minPlan: 'free' },
-  { key: 'giftbox', name: 'Mystery Gift Box', description: 'A shaking box that bursts open with your message', minPlan: 'free' },
-  { key: 'hearts', name: 'Floating Hearts', description: 'A sky of drifting hearts and flowers', minPlan: 'free' },
-  { key: 'fireworks', name: 'Fireworks Night', description: 'A dazzling firework show with your wish', minPlan: 'free' },
-  { key: 'letter', name: 'Handwritten Letter', description: 'A letter that writes itself, word by word', minPlan: 'free' },
-  { key: 'slideshow', name: 'Photo Story', description: 'A cinematic slideshow of your favourite moments', minPlan: 'plus' },
-  { key: 'proposal', name: 'The Big Question', description: 'A ring, a question and a thousand hearts', minPlan: 'plus' },
+  { key: 'cake', name: 'Birthday Cake', description: 'A full birthday journey, ending in a spoken song' },
+  { key: 'envelope', name: 'Love Envelope', description: 'A sealed envelope that opens with a handwritten letter' },
+  { key: 'giftbox', name: 'Mystery Gift Box', description: 'A shaking box that bursts open with your message' },
+  { key: 'hearts', name: 'Floating Hearts', description: 'A sky of drifting hearts and flowers' },
+  { key: 'fireworks', name: 'Fireworks Night', description: 'A dazzling firework show with your wish' },
+  { key: 'letter', name: 'Handwritten Letter', description: 'A letter that writes itself, word by word' },
+  { key: 'slideshow', name: 'Photo Story', description: 'A cinematic slideshow of your favourite moments' },
+  { key: 'proposal', name: 'The Big Question', description: 'A ring, a question and a thousand hearts' },
 ];
 
 export type ThemeDef = { key: string; name: string; bg: string; accent: string; text: string };
@@ -66,7 +58,6 @@ export function themeByKey(key: string): ThemeDef {
 }
 
 export type TrackDef = { title: string; url: string };
-
 // Royalty-free tracks (Pixabay CDN, license: Pixabay Content License — free for commercial use).
 export const TRACKS: TrackDef[] = [
   {
@@ -80,62 +71,5 @@ export const TRACKS: TrackDef[] = [
   {
     title: 'Celebration (Pixabay)',
     url: 'https://cdn.pixabay.com/audio/2022/01/14/audio_6a127a4dad.mp3',
-  },
-];
-
-export type PlanDef = {
-  key: Plan;
-  name: string;
-  price: string;
-  period: string;
-  blurb: string;
-  features: string[];
-  highlight?: boolean;
-};
-
-export const PLANS: PlanDef[] = [
-  {
-    key: 'free',
-    name: 'Free',
-    price: '₹0',
-    period: 'forever',
-    blurb: 'Start surprising in seconds.',
-    features: [
-      'Basic templates',
-      'Personalised text',
-      'Limited animations',
-      'All gift categories',
-    ],
-  },
-  {
-    key: 'plus',
-    name: 'Plus',
-    price: '₹149',
-    period: 'per gift',
-    blurb: 'Photos and richer magic.',
-    features: [
-      'Everything in Free',
-      'Premium templates',
-      'Photo uploads (up to 6)',
-      'Advanced animations',
-      'Custom backgrounds',
-      'Photo Story experience',
-    ],
-    highlight: true,
-  },
-  {
-    key: 'premium',
-    name: 'Premium',
-    price: '₹349',
-    period: 'per gift',
-    blurb: 'Unlimited personalisation.',
-    features: [
-      'Everything in Plus',
-      'All templates & experiences',
-      'Custom background music',
-      'Photo uploads (up to 8)',
-      'The Big Question experience',
-      'Unlimited personalisation',
-    ],
   },
 ];

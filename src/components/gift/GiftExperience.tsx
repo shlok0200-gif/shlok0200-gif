@@ -4,6 +4,7 @@ import { themeByKey } from '@/lib/catalog';
 import { useGiftAudio } from '@/lib/audio';
 import { burstConfetti, fireworksShow } from '@/lib/effects';
 import { BirthdayCake } from './BirthdayCake';
+import { BirthdayJourney } from './BirthdayJourney';
 import { Envelope } from './Envelope';
 import { GiftBox } from './GiftBox';
 import { HeartsField } from './HeartsField';
@@ -50,7 +51,17 @@ export function GiftExperience({ gift, preview = false }: { gift: Gift; preview?
   const content = (() => {
     switch (gift.template) {
       case 'cake':
-        return (
+        return gift.category === 'birthday' ? (
+          <BirthdayJourney
+            recipientName={gift.recipient_name}
+            senderName={gift.sender_name}
+            message={gift.message}
+            photos={gift.photos}
+            accent={theme.accent}
+            onMusicPlay={audio.play}
+            onMusicStop={audio.stop}
+          />
+        ) : (
           <div className="flex flex-col items-center gap-10">
             {!celebrated ? (
               <>
